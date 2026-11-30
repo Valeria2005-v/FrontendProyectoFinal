@@ -1,3 +1,7 @@
+/* Anti-clickjacking, que oculta todo hasta que app.js confirme que no hay iframe */
+html:not(.nw-ok) body {
+    display: none !important;
+}
 :root {
     --petroleo: #10303f;
     --petroleo-claro: #17485c;

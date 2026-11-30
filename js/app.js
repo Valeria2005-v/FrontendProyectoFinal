@@ -1,8 +1,12 @@
 (function () {
     'use strict';
     // Anti-clickjacking de respaldo (la protección real son las cabeceras X-Frame-Options / CSP del hosting)
-    if (window.top !== window.self) { document.documentElement.style.display = 'none'; }
-
+    // La página ya se crea como oculta por CSS (site.css); solo se muestra si no está dentro de un iframe
+    if (window.top === window.self) {
+        document.documentElement.classList.add('nw-ok');
+    } else {
+        try { window.top.location = window.self.location; } catch (e) { /* bloqueado y se queda oculta */ }
+    }
     var API = String(window.NW_CONFIG.apiUrl).replace(/\/+$/, '');
     var TOKEN_KEY = 'nw_token', CART_KEY = 'nw_cart', FLASH_KEY = 'nw_flash';
 
