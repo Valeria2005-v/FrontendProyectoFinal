@@ -11,8 +11,15 @@
 <header class="barra" id="nav"></header>
 <main class="contenido">
 <h1 class="titulo-pagina">Catálogo</h1>
+<div class="barra-busqueda">
+    <input type="text" id="q" placeholder="Nombre, categoría o proveedor" aria-label="Buscar">
+    <button class="boton chico" id="btnBuscar" type="button">Buscar</button>
+</div>
+<p id="estado" class="ayuda"></p>
 <p id="msg" class="mensaje" hidden></p>
 <div class="productos" id="grid"></div>
+<button class="boton chico" id="cargarMas" type="button" hidden>Cargar más productos</button>
+<p id="fin" class="ayuda" hidden>No hay más productos.</p>
 <div class="paginador" id="pager"></div>
 </main>
 </div>
