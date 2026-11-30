@@ -4,6 +4,8 @@
     N.renderNav();
     var user = N.Session.user();
     var grid = document.getElementById('grid'), pager = document.getElementById('pager');
+    var input = document.getElementById('q'), btnBuscar = document.getElementById('btnBuscar'),
+        estado = document.getElementById('estado');
 
     function addToCart(p, qty) {
         qty = parseInt(qty, 10);
@@ -28,11 +30,49 @@
             h('p', { 'class': 'precio' }, N.money(p.price)), action);
     }
 
-    async function load() {
+    // --- Modo normal: catálogo completo con paginación Anterior/Siguiente ---
+    async function loadNormal() {
         var r = await N.api('/api/products?page=' + page + '&pageSize=' + SIZE);
         if (!r.ok) { N.notify(r.message, 'error'); return; }
         grid.replaceChildren.apply(grid, r.data.map(card));
-        N.pager(pager, page, r.data.length, SIZE, function (p) { page = p; load(); window.scrollTo(0, 0); });
+        N.pager(pager, page, r.data.length, SIZE, function (p) { page = p; loadNormal(); window.scrollTo(0, 0); });
+        estado.textContent = '';
     }
-    load();
+
+    // --- Modo filtrado: solo productos que concuerdan, misma paginación ---
+    var fpage = 1, termino = '';
+
+    function cardFiltro(p) {           // adapta el shape del DTO de filtrado al de card
+        return card({
+            id: p.productId, name: p.productName, price: p.unitPrice,
+            quantityPerUnit: p.category || p.supplier || '',
+            inStock: (p.unitsInStock || 0) > 0
+        });
+    }
+
+    async function loadFiltro() {
+        var path = '/api/products/filtrar?p=' + fpage + (termino ? '&q=' + encodeURIComponent(termino) : '');
+        var r = await N.api(path);
+        if (!r.ok) { N.notify(r.message || 'Error al buscar productos.', 'error'); estado.textContent = ''; return; }
+
+        var data = r.data;
+        grid.replaceChildren.apply(grid, data.items.map(cardFiltro));
+        N.pager(pager, fpage, data.items.length, SIZE, function (p) { fpage = p; loadFiltro(); window.scrollTo(0, 0); });
+
+        estado.textContent = data.total === 0
+            ? 'Sin resultados por "' + termino + '".'
+            : (data.total + ' producto(s) encontrados por "' + termino + '"' +
+               ' — página ' + data.page + ' de ' + data.totalPages);
+    }
+
+    function buscar() {
+        termino = (input.value || '').trim();
+        if (termino) { fpage = 1; loadFiltro(); }
+        else { page = 1; loadNormal(); }   // búsqueda vacía vuelve al modo normal
+    }
+
+    btnBuscar.addEventListener('click', buscar);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
+
+    loadNormal();   // arranque: catálogo normal con paginación Anterior/Siguiente
 })();

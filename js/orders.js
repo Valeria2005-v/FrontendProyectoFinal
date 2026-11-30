@@ -15,7 +15,9 @@
         N.table(['#', 'Fecha', 'Estado', 'Productos', 'Total'], r.data.map(function (o) {
             return h('tr', {}, h('td', {}, o.orderId), h('td', {}, N.fmtDate(o.orderDate)),
                 h('td', {}, o.shippedDate ? N.chip('Enviado', 'ok') : N.chip('Pendiente de envío', 'pend')),
-                h('td', {}, o.items.map(function (i) { return h('div', {}, 'Producto ' + i.productId + ' × ' + i.quantity); })),
+                h('td', {}, o.items.map(function (i) {
+                    return h('div', {}, (i.productName || ('Producto ' + i.productId)) + ' × ' + i.quantity);
+                })),
                 h('td', {}, N.money(o.total)));
         }))));
 })();
