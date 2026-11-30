@@ -295,3 +295,10 @@ main > .mensaje { max-width: 100%; margin: 0 0 16px; }
 .captcha { margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px; }
 .captcha-titulo { margin: 0 0 10px; font-weight: 700; color: var(--petroleo-claro); }
 #turnstile-widget { min-height: 65px; }
+
+/* ---------- Barra de búsqueda del catálogo ---------- */
+.barra-busqueda { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.barra-busqueda input { flex: 1; min-width: 0; max-width: 360px; padding: 8px 10px; }
+.barra-busqueda .boton,
+.barra-busqueda .boton.chico { width: auto; margin-top: 0; }
+#cargarMas { display: block; margin: 18px auto; width: auto; }
