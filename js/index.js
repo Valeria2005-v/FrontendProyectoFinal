@@ -10,8 +10,19 @@
     function addToCart(p, qty) {
         qty = parseInt(qty, 10);
         if (!Number.isInteger(qty) || qty < 1 || qty > 100) { N.notify('La cantidad debe estar entre 1 y 100.', 'error'); return; }
+
+        var stock = p.stock !== undefined ? p.stock : p.unitsInStock; 
         var cart = N.Cart.load();
         var line = cart.find(function (i) { return i.productId === p.id; });
+        var enCarrito = line ? line.quantity : 0;
+
+        // Si se pasa del stock, mensaje y no se agrega
+        if (stock !== undefined && enCarrito + qty > stock) {
+            var disponibles = Math.max(0, stock - enCarrito);
+            N.notify("No hay esa cantidad de '" + p.name + "'. Solo quedan " + disponibles + " disponible(s).", 'error');
+            return;
+        }
+
         if (line) { line.quantity = Math.min(100, line.quantity + qty); line.price = p.price; }
         else cart.push({ productId: p.id, name: p.name, price: p.price, quantity: qty });
         N.Cart.save(cart);
@@ -46,7 +57,8 @@
         return card({
             id: p.productId, name: p.productName, price: p.unitPrice,
             quantityPerUnit: p.category || p.supplier || '',
-            inStock: (p.unitsInStock || 0) > 0
+            inStock: (p.unitsInStock || 0) > 0,
+            stock: p.unitsInStock 
         });
     }
 
